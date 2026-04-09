@@ -10,30 +10,25 @@ def add_topology_species(system):
     Adds topology species to the system.
     """
     cellulose_species = ["core", "coreB", "headA", "headB", "A", "B"]
-    cellobiose_species = ["celobiosa", "celobiosaB", "celobiosaI"]
+    # Todos los productos y azucares como topology species: pueden aparecer dentro
+    # de topologias durante las reacciones de degradacion (decay_restos, exog, endog)
+    cellobiose_species = ["celobiosa", "celobiosaB", "celobiosaI", "glucosa", "celobiosaX", "celobiosaR"]
     enzymes_species = {
         "endo": 0.1, "endoB": 0.1, "exo": 0.1, "exoB": 0.1, "exoI": 0.1,
         "bg": 0.3, "bgB": 0.3, "J": 0.3, "cbm": 0.3, "cbmB": 0.3
-    }
-    products_species = {
-        "celobiosaX": 1.0, "celobiosaR": 1.0, "glucosa": 1.0
     }
     
     # Add cellulose species
     for species in cellulose_species:
         system.add_topology_species(species, 0.0)
         
-    # Add cellobiose species
+    # Add cellobiose + product species (all as topology species)
     for species in cellobiose_species:
         system.add_topology_species(species, 1.0)
         
     # Add enzyme species
     for species, diffusion_constant in enzymes_species.items():
         system.add_topology_species(species, diffusion_constant=diffusion_constant)
-        
-    # Add product species
-    for species, diffusion_constant in products_species.items():
-        system.add_species(species, diffusion_constant=diffusion_constant)
     return
 
 

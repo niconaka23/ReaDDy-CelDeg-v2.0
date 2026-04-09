@@ -16,13 +16,13 @@ from reactions import decay_restos
 
 N = 10                  # Number of enzymes 
 TYPE = 'BLS'            # Type of enzymes (BLS or FREE)
-N_STEPS = 100000          # Steps for the simulation, also using it as checkpoint saving point
+N_STEPS = 500000          # Steps for the simulation, also using it as checkpoint saving point
 TRAJECTORY_STRIDE = 100  # For trajectory, vmd visualization and other things
 POSITION_STRIDE = 100    # For exact positions of particles, for now its only for MSD calculations
 OBSERVABLES_STRIDE = 100 # For the counting of particles, a.k.a. substrate and products
-ENZYME_ARRAY = ['endo', 'endo', 'endo', 'endo', 'endo', 'endo', 'endo', 'endo', 'endo', 'endo'] # Enzyme array for the cellulosome
-ENZYME_TYPE = "endo" # Enzyme types for free enzyme, endo, exo or endo_exo
-#SUSTRATO = 1
+ENZYME_ARRAY = ['endo', 'exo', 'endo', 'exo', 'endo', 'exo', 'endo', 'exo', 'endo', 'exo'] # Enzyme array for the cellulosome
+ENZYME_TYPE = "endo_exo" # Enzyme types for free enzyme, endo, exo or endo_exo
+SUSTRATO = 1
 current_path = os.getcwd()
 output_path = current_path + "/output_dir/"
 #%%

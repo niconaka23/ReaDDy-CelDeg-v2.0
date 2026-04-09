@@ -31,10 +31,10 @@ def classify_particles(topology):
         'coreB_index': [],
         'endoB_index': [],
         'A_B': [],
-        'A_B_exoB': []  # Added based on func2
+        'A_B_exoB': []
     }
     
-    classified_particles['coreB_endoB'] = defaultdict(list)  # Use defaultdict to manage nested structure
+    classified_particles['coreB_endoB'] = defaultdict(list)
     
     for count, v in enumerate(vertices):
         particle_type = topology.particle_type_of_vertex(v)
@@ -86,28 +86,25 @@ def process_reactions(vertices, topology, recipe, classified_particles):
     coreB_index = classified_particles.get('coreB_index', [])
     endoB_index = classified_particles.get('endoB_index', [])
     core = classified_particles.get('core', [])
-    #endoB = classified_particles.get('endoB', [])
-    print("If 1:", len(vertices), len(core_coreB))
-    if len(core_coreB) == 0 and len(vertices) > 3: # exo unida a un frag de 2 (hA-hB)
-        print("If 1")
+
+    # --- BLOQUE 1: exo unida a un fragmento corto sin core (ej: A-B o similar) ---
+    if len(core_coreB) == 0 and len(vertices) > 3:
         if len(exoB) == 1:
-            print("If 1.1")
             cant = len(exoB)
-            reac = random.sample(range(0, len(A_B)), cant)
+            reac = random.sample(range(0, len(exoB)), cant)
             for i in reac:
                 z = vertices.index(exoB[i])
                 for n in A_B:
                     if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
-                        print("If 1.1.1")
-                        if topology.particle_type_of_vertex(n) == "A":
-                            print("If 1.1.1.1")
+                        if topology.particle_type_of_vertex(n) == "A" and len(headB) > 0:
+                            # FIX: guard len(headB) > 0
                             recipe.remove_edge(z, vertices.index(n))
                             recipe.remove_edge(vertices.index(n), headB[0])
                             recipe.change_particle_type(z, "exo")
                             recipe.change_particle_type(vertices.index(n), "celobiosa")
                             recipe.change_particle_type(headB[0], "celobiosaX")
-                        elif topology.particle_type_of_vertex(n) == "B":
-                            print("If 1.1.1.2")
+                        elif topology.particle_type_of_vertex(n) == "B" and len(headA) > 0:
+                            # FIX: guard len(headA) > 0
                             recipe.remove_edge(z, vertices.index(n))
                             recipe.remove_edge(vertices.index(n), headA[0])
                             recipe.change_particle_type(z, "exo")
@@ -115,18 +112,14 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                             recipe.change_particle_type(headA[0], "celobiosaX")
 
         elif len(exoB) == 2:
-            print("If 1.2")
             z = vertices.index(exoB[0])
             y = vertices.index(exoB[1])
             for n in A_B:
                 if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
-                    print("If 1.2.1")
                     a = n
                     if topology.particle_type_of_vertex(a) == "A":
-                        print("If 1.2.1.1")
                         for m in A_B:
                             if str(vertices[y].neighbors()[0]) == str(m) or str(vertices[y].neighbors()[1]) == str(m):
-                                print("If 1.2.1.1.1")
                                 b = m
                                 recipe.remove_edge(z, vertices.index(a))
                                 recipe.remove_edge(y, vertices.index(b))
@@ -136,10 +129,8 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(vertices.index(a), "celobiosa")
                                 recipe.change_particle_type(vertices.index(b), "celobiosaX")
                     if topology.particle_type_of_vertex(a) == "B":
-                        print("If 1.2.1.2")
                         for m in A_B:
                             if str(vertices[y].neighbors()[0]) == str(m) or str(vertices[y].neighbors()[1]) == str(m):
-                                print("If 1.2.1.2.1")
                                 b = m
                                 recipe.remove_edge(z, vertices.index(a))
                                 recipe.remove_edge(y, vertices.index(b))
@@ -148,21 +139,19 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(y, "exo")
                                 recipe.change_particle_type(vertices.index(a), "celobiosa")
                                 recipe.change_particle_type(vertices.index(b), "celobiosaX")
+
+    # --- BLOQUE 2: cadena con un solo core o coreB restante ---
     elif len(core_coreB) == 1:
-        print("If 2")
         if len(A_B) == 1:
-            print("If 2.1")
             if len(coreB_index) == 0:
-                print("If 2.1.1")
                 cant = 1
-                reac = random.sample(range(0, len(A_B)), cant)
+                reac = random.sample(range(0, len(exoB)), cant)
                 for i in reac:
                     z = vertices.index(exoB[i])
                     for n in A_B:
                         if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
-                            print("If 2.1.1.1")
-                            if topology.particle_type_of_vertex(n) == "A":
-                                print("If 2.1.1.1.1")
+                            if topology.particle_type_of_vertex(n) == "A" and len(headB) > 0:
+                                # FIX: guard len(headB) > 0
                                 recipe.remove_edge(vertices.index(n), z)
                                 recipe.remove_edge(vertices.index(n), core[0])
                                 recipe.remove_edge(core[0], headB[0])
@@ -170,8 +159,8 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(vertices.index(n), "celobiosa")
                                 recipe.change_particle_type(core[0], "celobiosaX")
                                 recipe.change_particle_type(headB[0], "glucosa")
-                            elif topology.particle_type_of_vertex(n) == "B":
-                                print("If 2.1.1.1.2")
+                            elif topology.particle_type_of_vertex(n) == "B" and len(headA) > 0:
+                                # FIX: guard len(headA) > 0
                                 recipe.remove_edge(vertices.index(n), z)
                                 recipe.remove_edge(vertices.index(n), core[0])
                                 recipe.remove_edge(core[0], headA[0])
@@ -180,16 +169,14 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(core[0], "celobiosaX")
                                 recipe.change_particle_type(headA[0], "glucosa")
             elif len(coreB_index) == 1:
-                print("If 2.1.2")
                 cant = 1
-                reac = random.sample(range(0, len(A_B)), cant)
+                reac = random.sample(range(0, len(exoB)), cant)
                 for i in reac:
                     z = vertices.index(exoB[i])
                     for n in A_B:
                         if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
-                            print("If 2.1.2.1")
-                            if topology.particle_type_of_vertex(n) == "A":
-                                print("If 2.1.2.1.1")
+                            if topology.particle_type_of_vertex(n) == "A" and len(headB) > 0:
+                                # FIX: guard len(headB) > 0
                                 recipe.remove_edge(vertices.index(n), z)
                                 recipe.remove_edge(vertices.index(n), coreB_index[0])
                                 recipe.remove_edge(coreB_index[0], headB[0])
@@ -199,8 +186,8 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(coreB_index[0], "celobiosaX")
                                 recipe.change_particle_type(headB[0], "glucosa")
                                 recipe.change_particle_type(endoB_index[0], "endo")
-                            elif topology.particle_type_of_vertex(n) == "B":
-                                print("If 2.1.2.1.2")
+                            elif topology.particle_type_of_vertex(n) == "B" and len(headA) > 0:
+                                # FIX: guard len(headA) > 0
                                 recipe.remove_edge(vertices.index(n), z)
                                 recipe.remove_edge(vertices.index(n), coreB_index[0])
                                 recipe.remove_edge(coreB_index[0], headA[0])
@@ -211,20 +198,15 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(headA[0], "glucosa")
                                 recipe.change_particle_type(endoB_index[0], "endo")
         elif len(A_B) == 2:
-            print("If 2.2")
             if len(coreB_index) == 0:
-                print("If 2.2.1")
                 z = vertices.index(exoB[0])
                 y = vertices.index(exoB[1])
                 for n in A_B:
                     if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
-                        print("If 2.2.1.1")
                         a = n
                         if topology.particle_type_of_vertex(a) == "A":
-                            print("If 2.2.1.1.1")
                             for m in A_B:
                                 if str(vertices[y].neighbors()[0]) == str(m) or str(vertices[y].neighbors()[1]) == str(m):
-                                    print("If 2.2.1.1.1.1")
                                     b = m
                                     recipe.remove_edge(vertices.index(b), y)
                                     recipe.remove_edge(vertices.index(a), z)
@@ -236,10 +218,8 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                     recipe.change_particle_type(core[0], "celobiosaX")
                                     recipe.change_particle_type(vertices.index(b), "glucosa")
                         elif topology.particle_type_of_vertex(a) == "B":
-                            print("If 2.2.1.1.2")
                             for m in A_B:
                                 if str(vertices[y].neighbors()[0]) == str(m) or str(vertices[y].neighbors()[1]) == str(m):
-                                    print("If 2.2.1.1.2.1")
                                     b = m
                                     recipe.remove_edge(vertices.index(b), y)
                                     recipe.remove_edge(vertices.index(a), z)
@@ -251,18 +231,14 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                     recipe.change_particle_type(core[0], "celobiosaX")
                                     recipe.change_particle_type(vertices.index(b), "glucosa")
             elif len(coreB_index) == 1:
-                print("If 2.2.2")
                 z = vertices.index(exoB[0])
                 y = vertices.index(exoB[1])
                 for n in A_B:
                     if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
-                        print("If 2.2.2.1")
                         a = n
                         if topology.particle_type_of_vertex(a) == "A":
-                            print("If 2.2.2.1.1")
                             for m in A_B:
                                 if str(vertices[y].neighbors()[0]) == str(m) or str(vertices[y].neighbors()[1]) == str(m):
-                                    print("If 2.2.2.1.1.1")
                                     b = m
                                     recipe.remove_edge(vertices.index(a), z)
                                     recipe.remove_edge(vertices.index(b), y)
@@ -275,10 +251,8 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                     recipe.change_particle_type(coreB_index[0], "glucosa")
                                     recipe.change_particle_type(endoB_index[0], "endo")
                         elif topology.particle_type_of_vertex(a) == "B":
-                            print("If 2.2.2.1.2")
                             for m in A_B:
                                 if str(vertices[y].neighbors()[0]) == str(m) or str(vertices[y].neighbors()[1]) == str(m):
-                                    print("If 2.2.2.1.2.1")
                                     b = m
                                     recipe.remove_edge(vertices.index(a), z)
                                     recipe.remove_edge(vertices.index(b), y)
@@ -290,23 +264,19 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                     recipe.change_particle_type(vertices.index(b), "celobiosaX")
                                     recipe.change_particle_type(coreB_index[0], "glucosa")
                                     recipe.change_particle_type(endoB_index[0], "endo")
-    
-    if  len(core_coreB) > 2:
-        print("If 3")
+
+    # --- BLOQUE 3: cadena larga (core_coreB > 2), degradacion desde extremos ---
+    if len(core_coreB) > 2:
         if len(coreB_index) == 0:
-            print("If 3.1")
             cant = 1
-            reac = random.sample(range(0, len(A_B)), cant)
+            reac = random.sample(range(0, len(exoB)), cant)
             for i in reac:
                 z = vertices.index(exoB[i])
                 for n in A_B:
                     if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
-                        print("If 3.1.1")
-                        if topology.particle_type_of_vertex(n) == "A":
-                            print("If 3.1.1.1")
+                        if topology.particle_type_of_vertex(n) == "A" and len(core) >= 2:
                             condA = core_coreB[0] in coreB_index or core_coreB[1] in coreB_index
                             if not condA:
-                                print("If 3.1.1.1.1")
                                 recipe.remove_edge(vertices.index(n), z)
                                 recipe.remove_edge(vertices.index(n), core[0])
                                 recipe.remove_edge(core[0], core[1])
@@ -314,13 +284,9 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(vertices.index(n), "celobiosa")
                                 recipe.change_particle_type(core[0], "celobiosaX")
                                 recipe.change_particle_type(core[1], "headA")
-                            else:
-                                print("Atasco 2")
-                        elif topology.particle_type_of_vertex(n) == "B":
-                            print("If 3.1.1.2")
+                        elif topology.particle_type_of_vertex(n) == "B" and len(core) >= 2:
                             condB = core_coreB[-1] in coreB_index or core_coreB[-2] in coreB_index
                             if not condB:
-                                print("If 3.1.1.2.1")
                                 recipe.remove_edge(vertices.index(n), z)
                                 recipe.remove_edge(vertices.index(n), core[-1])
                                 recipe.remove_edge(core[-1], core[-2])
@@ -328,8 +294,6 @@ def process_reactions(vertices, topology, recipe, classified_particles):
                                 recipe.change_particle_type(vertices.index(n), "celobiosa")
                                 recipe.change_particle_type(core[-1], "celobiosaX")
                                 recipe.change_particle_type(core[-2], "headB")
-                            else:
-                                print("Atasco 3")
 
 
 def exog1_reaction_function(topology):
@@ -339,7 +303,6 @@ def exog1_reaction_function(topology):
     if should_change_topology_type(classified_particles):
         recipe.change_topology_type("TopologyB")
     if len(classified_particles["exoB"]) > 0:
-        print("Entro a reaccion")
         process_reactions(topology.get_graph().get_vertices(), topology, recipe, classified_particles)
         
     return recipe
@@ -347,11 +310,11 @@ def exog1_reaction_function(topology):
 
 def process_exoB_reactions2(recipe, vertices, exoB, A_B, topology):
     if len(exoB) > 0:
-        cant = 1  # Number of reactions to process
-        reac = random.sample(range(len(A_B)), cant)  # Randomly select indices from A_B
+        cant = 1
+        reac = random.sample(range(len(exoB)), cant)
         
         for i in reac:
-            z = vertices.index(exoB[i])  # Find the index of exoB particle in vertices
+            z = vertices.index(exoB[i])
             
             for n in A_B:
                 if str(vertices[z].neighbors()[0]) == str(n) or str(vertices[z].neighbors()[1]) == str(n):
@@ -384,6 +347,3 @@ def exog2_reaction_function(topology):
         process_exoB_reactions2(recipe, topology.get_graph().get_vertices(), exoB, A_B, topology)    
         
     return recipe
-
-
-

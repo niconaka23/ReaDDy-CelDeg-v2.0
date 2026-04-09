@@ -1,0 +1,10 @@
+# Carpeta de resultados de simulaciones
+output_dir/
+
+# Cache de Python
+__pycache__/
+*.py[cod]
+
+# Metadatos de Windows (esos archivos :Zone.Identifier que se ven en tu captura)
+*:Zone.Identifier
+
