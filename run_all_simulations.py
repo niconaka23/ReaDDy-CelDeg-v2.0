@@ -26,11 +26,11 @@ from reactions import decay_restos
 # ─────────────────────────────────────────────
 # Configuración global
 # ─────────────────────────────────────────────
-N_STEPS           = 25000   # Pasos para verificación. Cambiar para producción.
+N_STEPS           = 25000   # Aplica para todos
 TRAJECTORY_STRIDE = 1000
 POSITION_STRIDE   = 1000
 OBSERVABLES_STRIDE= 1000
-N_THREADS         = 10      # Óptimo para Ryzen 5 3600 corriendo secuencialmente
+N_THREADS         = 10      # Ver cada maquina en particular
 
 current_path = os.getcwd()
 output_base  = os.path.join(current_path, "output_dir")
