@@ -16,7 +16,7 @@ from reactions import decay_restos
 
 N = 10                  # Number of enzymes 
 TYPE = 'BLS'            # Type of enzymes (BLS or FREE)
-N_STEPS = 500000          # Steps for the simulation, also using it as checkpoint saving point
+N_STEPS = 1000000          # Steps for the simulation, also using it as checkpoint saving point
 TRAJECTORY_STRIDE = 100  # For trajectory, vmd visualization and other things
 POSITION_STRIDE = 100    # For exact positions of particles, for now its only for MSD calculations
 OBSERVABLES_STRIDE = 100 # For the counting of particles, a.k.a. substrate and products
